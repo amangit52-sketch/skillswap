@@ -133,27 +133,33 @@ export default function MySessionsView({
                         </span>
                       ) : (
                         <div className="rating-form">
-                          <label htmlFor={`rate-${session.id}`} className="control-label">
-                            Rate Mentor (1–5)
-                          </label>
+                          <span id={`rate-${session.id}`} className="control-label">
+                            Rate Mentor ({chosenRating}/5 ★)
+                          </span>
                           <div className="rating-controls">
-                            <select
-                              id={`rate-${session.id}`}
-                              className="select-input select-compact"
-                              value={chosenRating}
-                              onChange={(e) =>
-                                setDraftRatings((prev) => ({
-                                  ...prev,
-                                  [session.id]: Number(e.target.value),
-                                }))
-                              }
+                            <div
+                              className="star-picker"
+                              role="radiogroup"
+                              aria-labelledby={`rate-${session.id}`}
                             >
-                              {[5, 4, 3, 2, 1].map((val) => (
-                                <option key={val} value={val}>
-                                  {val} ★
-                                </option>
+                              {[1, 2, 3, 4, 5].map((val) => (
+                                <button
+                                  key={val}
+                                  type="button"
+                                  className={`star-btn ${val <= chosenRating ? 'active' : ''}`}
+                                  aria-label={`${val} ${val === 1 ? 'star' : 'stars'}`}
+                                  aria-pressed={chosenRating === val}
+                                  onClick={() =>
+                                    setDraftRatings((prev) => ({
+                                      ...prev,
+                                      [session.id]: val,
+                                    }))
+                                  }
+                                >
+                                  ★
+                                </button>
                               ))}
-                            </select>
+                            </div>
                             <button
                               type="button"
                               className="btn btn-primary btn-sm"

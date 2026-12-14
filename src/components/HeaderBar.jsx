@@ -13,15 +13,24 @@ export default function HeaderBar({
 
   return (
     <header className="site-header">
+      <div className="header-glow" aria-hidden="true" />
       <div className="container header-inner">
         <div className="header-top-row">
           <div className="brand-block">
             <div className="brand-mark" aria-hidden="true">
-              SS
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m16 3 4 4-4 4" />
+                <path d="M20 7H4" />
+                <path d="m8 21-4-4 4-4" />
+                <path d="M4 17h16" />
+              </svg>
             </div>
             <div>
-              <h1 className="brand-title">SkillSwap</h1>
-              <p className="brand-subtitle">Peer-to-peer time credit exchange</p>
+              <div className="brand-title-row">
+                <h1 className="brand-title">SkillSwap</h1>
+                <span className="brand-tag">Time-Credit Exchange</span>
+              </div>
+              <p className="brand-subtitle">Teach one hour. Learn one hour. Keep every credit honest.</p>
             </div>
           </div>
 
@@ -37,6 +46,9 @@ export default function HeaderBar({
               Active Demo Member
             </label>
             <div className="member-select-wrap">
+              <span className="member-avatar" aria-hidden="true">
+                {activeMember.avatarInitials}
+              </span>
               <select
                 id="member-select"
                 className="select-input"
@@ -58,6 +70,7 @@ export default function HeaderBar({
 
           <div className="header-right-actions">
             <div className="balance-pill" title="Current wallet balance">
+              <span className="balance-dot" aria-hidden="true" />
               <span className="balance-pill-label">Balance:</span>
               <strong>{activeBalance} credits</strong>
             </div>
@@ -67,14 +80,14 @@ export default function HeaderBar({
               onClick={onToggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             >
-              {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+              {theme === 'dark' ? '☀ Light' : '☾ Dark'}
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={onResetDemo}
             >
-              Reset Demo
+              ↺ Reset Demo
             </button>
           </div>
         </div>

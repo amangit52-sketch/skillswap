@@ -56,8 +56,47 @@ export default function MarketplaceView({ state, activeMemberId, now, onBookSlot
 
   const leaderboard = useMemo(() => getMentorLeaderboard(state), [state]);
 
+  const totalOpenSlots = useMemo(
+    () =>
+      state.offers.reduce(
+        (sum, offer) => sum + getOpenFutureSlots(offer, now).length,
+        0
+      ),
+    [state.offers, now]
+  );
+
+  const completedTotal = useMemo(
+    () => state.sessions.filter((s) => s.status === 'Completed').length,
+    [state.sessions]
+  );
+
   return (
     <div className="marketplace-stack">
+      <section className="hero-strip" aria-label="Platform highlights">
+        <div className="hero-strip-copy">
+          <span className="hero-eyebrow">Peer Time-Credit Network</span>
+          <h2 className="hero-title">Learn from peers, earn by teaching.</h2>
+          <p className="hero-sub">
+            Every new member starts with 10 time credits. Book 30 or 60-minute 1-on-1 sessions
+            with instant conflict checks and fair 2-hour refund protection.
+          </p>
+        </div>
+        <div className="hero-metrics">
+          <div className="hero-metric">
+            <strong>{state.offers.length}</strong>
+            <span>Live Skills</span>
+          </div>
+          <div className="hero-metric">
+            <strong>{totalOpenSlots}</strong>
+            <span>Open Slots</span>
+          </div>
+          <div className="hero-metric">
+            <strong>{completedTotal}</strong>
+            <span>Swaps Done</span>
+          </div>
+        </div>
+      </section>
+
       {recommendedOffers.length > 0 && (
         <section className="panel panel-compact" aria-labelledby="recommended-heading">
           <div className="panel-header">
@@ -206,11 +245,13 @@ export default function MarketplaceView({ state, activeMemberId, now, onBookSlot
                 ? selectedSlots[offer.id]
                 : openSlots[0]?.id || '';
 
+            const catSlug = offer.category.toLowerCase();
+
             return (
-              <article key={offer.id} className="offer-card">
+              <article key={offer.id} className={`offer-card cat-${catSlug}`}>
                 <div className="offer-card-top">
                   <div className="tag-group">
-                    <span className="tag tag-category">{offer.category}</span>
+                    <span className={`tag tag-category tag-${catSlug}`}>{offer.category}</span>
                     <span className="tag tag-level">{offer.level}</span>
                   </div>
                   {isFullyBooked ? (
@@ -219,15 +260,24 @@ export default function MarketplaceView({ state, activeMemberId, now, onBookSlot
                     <span className="status-badge status-info">Your Offer</span>
                   ) : (
                     <span className="status-badge status-open">
+                      <span className="pulse-dot" aria-hidden="true" />
                       {openSlots.length} {openSlots.length === 1 ? 'slot' : 'slots'} open
                     </span>
                   )}
                 </div>
 
                 <h3 className="offer-title">{offer.title}</h3>
-                <p className="offer-mentor">
-                  Mentor: <strong>{mentor ? mentor.name : 'Unknown'}</strong>
-                </p>
+                <div className="offer-mentor-row">
+                  <span className="mini-avatar" aria-hidden="true">
+                    {mentor ? mentor.avatarInitials : '?'}
+                  </span>
+                  <div className="offer-mentor">
+                    <strong>{mentor ? mentor.name : 'Unknown'}</strong>
+                    {mentor?.roleLabel && (
+                      <span className="mentor-sub">{mentor.roleLabel}</span>
+                    )}
+                  </div>
+                </div>
 
                 <dl className="offer-meta">
                   <div>
@@ -314,8 +364,8 @@ export default function MarketplaceView({ state, activeMemberId, now, onBookSlot
         </div>
         <div className="leaderboard-grid">
           {leaderboard.map((entry, idx) => (
-            <div key={entry.memberId} className="leaderboard-item">
-              <span className="rank-badge">#{idx + 1}</span>
+            <div key={entry.memberId} className={`leaderboard-item rank-card-${idx + 1}`}>
+              <span className={`rank-badge rank-${idx + 1}`}>#{idx + 1}</span>
               <div>
                 <strong>{entry.name}</strong>
                 <p className="muted-text small-note">
